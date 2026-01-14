@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анализполя.Ру - Анализ магнитного поля Земли</title>
+    <style>
+        :root {
+            --primary-color: #006CB5;
+            --primary-dark: #005a9c;
+            --secondary-color: #4CAF50;
+            --secondary-dark: #45a049;
+            --light-bg: #f8fafc;
+            --text-color: #333;
+            --text-light: #666;
+            --white: #ffffff;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --radius: 12px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--light-bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Основной контейнер */
+        .main-container {
+            display: flex;
+            flex: 1;
+            min-height: 100vh;
+        }
+        
+        /* Боковая панель - улучшенный дизайн */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1.5rem;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+        
+        .sidebar::before {
+            content: "";
+            display: block;
+            height: 85%;
+            width: 3px;
+            background: linear-gradient(to bottom, 
+                rgba(255,255,255,0) 0%, 
+                rgba(255,255,255,0.8) 50%, 
+                rgba(255,255,255,0) 100%);
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            top: 7.5%;
+        }
+        
+        .sidebar-logo {
+            margin-bottom: 2.5rem;
+            text-align: center;
+        }
+        
+        .sidebar-logo svg {
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+        
+        .sidebar-logo h2 {
+            color: var(--white);
+            font-size: 1.4rem;
+            margin-top: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        
+        .nav-menu {
+            width: 100%;
+            margin-top: 1rem;
+        }
+        
+        .nav-menu h3 {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding-left: 0.5rem;
+        }
+        
+        .nav-links {
+            list-style: none;
+            width: 100%;
+        }
+        
+        .nav-links li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .nav-links a {
+            display: block;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav-links a:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: var(--white);
+            transform: translateX(5px);
+        }
+        
+        .nav-links a.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            font-weight: 600;
+        }
+        
+        /* Основной контент */
+        .content {
+            flex: 1;
+            padding: 0;
+            max-width: calc(100% - 280px);
+        }
+        
+        /* Шапка - фиксированная */
+        .main-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            padding: 1.5rem 2.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .main-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header-subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-top: 0.3rem;
+            font-weight: 400;
+        }
+        
+        /* Кнопка скачивания */
+        .download-container {
+            background-color: var(--white);
+            padding: 2rem 2.5rem;
+            margin: 2rem 2.5rem 2.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .download-info h3 {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .download-info p {
+            color: var(--text-light);
+            max-width: 600px;
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--secondary-dark) 100%);
+            color: var(--white);
+            text-decoration: none;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+        
+        .download-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .download-btn::after {
+            content: "↓";
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        /* Контейнер для основного содержимого */
+        .main-content {
+            padding: 0 2.5rem 3rem;
+        }
+        
+        /* Карточки для разделов */
+        .content-card {
+            background-color: var(--white);
+            border-radius: var(--radius);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+            border-left: 5px solid var(--primary-color);
+        }
+        
+        .content-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .content-card h2 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 2px solid #f0f0f0;
+            position: relative;
+        }
+        
+        .content-card h2::after {
+            content: "";
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 80px;
+            height: 2px;
+            background-color: var(--secondary-color);
+        }
+        
+        .content-card p {
+            color: var(--text-color);
+            margin-bottom: 1.5rem;
+            font-size: 1.05rem;
+            line-height: 1.7;
+        }
+        
+        .content-card img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid #eee;
+        }
+        
+        /* Стили для изображений в тексте */
+        .image-container {
+            text-align: center;
+            margin: 2rem 0;
+        }
+        
+        .image-container img {
+            max-width: 90%;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .image-caption {
+            color: var(--text-light);
+            font-style: italic;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        /* Блок партнеров */
+        .partners-section {
+            background-color: #ffffff;
+            padding: 3rem 0;
+            border-top: 1px solid #eaeaea;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        .partners-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2.5rem;
+        }
+        
+        .partners-title {
+            text-align: center;
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin-bottom: 2.5rem;
+            font-weight: 600;
+        }
+        
+        .partners-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            justify-items: center;
+            align-items: center;
+        }
+        
+        .partner-item {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100px;
+            transition: all 0.3s ease;
+            padding: 1rem;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+        
+        .partner-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            background-color: var(--white);
+        }
+        
+        .partner-link {
+            display: block;
+            text-decoration: none;
+            text-align: center;
+        }
+        
+        .partner-logo {
+            max-height: 60px;
+            max-width: 160px;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+        
+        .partner-item:hover .partner-logo {
+            transform: scale(1.05);
+        }
+        
+        .partner-name {
+            display: block;
+            margin-top: 0.8rem;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .partner-item:hover .partner-name {
+            color: var(--primary-color);
+        }
+        
+        /* Подвал */
+        footer {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-color) 100%);
+            color: var(--white);
+            text-align: center;
+            padding: 2.5rem;
+            margin-top: auto;
+            width: 100%;
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        footer p {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-links a:hover {
+            color: var(--white);
+            text-decoration: underline;
+        }
+        
+        .footer-contact {
+            margin: 1.5rem 0;
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .footer-contact a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .footer-contact a:hover {
+            color: var(--white);
+            text-decoration: underline;
+        }
+        
+        .footer-contact a::before {
+            content: "✉️";
+            font-size: 1.1rem;
+        }
+        
+        .copyright {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        
+        /* Анимации */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .content-card {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 240px;
+                padding: 1.5rem 1rem;
+            }
+            
+            .content {
+                max-width: calc(100% - 240px);
+            }
+            
+            .partners-grid {
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 1.5rem;
+            }
+            
+            .sidebar::before {
+                display: none;
+            }
+            
+            .content {
+                max-width: 100%;
+            }
+            
+            .nav-menu {
+                display: none;
+            }
+            
+            .main-header, .main-content, .download-container {
+                padding: 1.5rem;
+            }
+            
+            .download-container {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .partners-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5rem;
+            }
+            
+            .partners-container {
+                padding: 0 1.5rem;
+            }
+            
+            .partner-item {
+                height: 90px;
+                padding: 0.8rem;
+            }
+            
+            .partner-logo {
+                max-height: 50px;
+                max-width: 140px;
+            }
+            
+            .footer-links {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .partners-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Стили для нумерованного списка в содержании */
+        .toc-list {
+            list-style-type: none;
+            counter-reset: item;
+            margin: 1.5rem 0;
+        }
+        
+        .toc-list li {
+            counter-increment: item;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .toc-list li::before {
+            content: counter(item);
+            background-color: var(--primary-color);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .toc-list a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: color 0.3s ease;
+        }
+        
+        .toc-list a:hover {
+            color: var(--secondary-color);
+            text-decoration: underline;
+        }
+        
+        /* Дополнительные украшения */
+        .decoration-element {
+            height: 4px;
+            width: 60px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 2px;
+            margin: 1.5rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Боковая панель с навигацией -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <!-- Упрощенный SVG логотип -->
+                <svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="40" cy="40" r="35" fill="#006CB5" stroke="white" stroke-width="2"/>
+                    <rect x="20" y="20" width="40" height="40" fill="none" stroke="white" stroke-width="3"/>
+                    <line x1="20" y1="20" x2="60" y2="60" stroke="white" stroke-width="2"/>
+                    <line x1="60" y1="20" x2="20" y2="60" stroke="white" stroke-width="2"/>
+                    <circle cx="40" cy="40" r="12" fill="white" opacity="0.8"/>
+                </svg>
+                <h2>Анализполя.Ру</h2>
+            </div>
+            
+            <div class="nav-menu">
+                <h3>Навигация</h3>
+                <ul class="nav-links">
+                    <li><a href="#chapter1" class="active">О проекте</a></li>
+                    <li><a href="#chapter2">Глобальное время</a></li>
+                    <li><a href="#chapter3">Построение графиков</a></li>
+                    <li><a href="#chapter4">Анализ показателей</a></li>
+                    <li><a href="#chapter5">Проверка данных</a></li>
+                    <li><a href="#download">Скачать</a></li>
+                    <li><a href="#partners">Партнеры</a></li>
+                </ul>
+            </div>
+        </aside>
+        
+        <!-- Основной контент -->
+        <main class="content">
+            <!-- Шапка -->
+            <header class="main-header">
+                <div>
+                    <h1>Анализполя.Ру</h1>
+                    <div class="header-subtitle">Анализ магнитного поля Земли</div>
+                </div>
+            </header>
+            
+            <!-- Блок с кнопкой скачивания -->
+            <div class="download-container" id="download">
+                <div class="download-info">
+                    <h3>Скачайте программу для анализа</h3>
+                    <p>Получите полный доступ ко всем функциям анализа магнитного поля Земли. Программа работает с данными в формате JSON и предоставляет расширенные возможности визуализации.</p>
+                </div>
+                <a href="Z_V.exe" 
+                   class="download-btn" 
+                   download="Z_V.exe">
+                    Скачать приложение
+                </a>
+            </div>
+            
+            <!-- Основное содержимое -->
+            <div class="main-content">
+                <!-- Содержание -->
+                <div class="content-card">
+                    <h2>Содержание</h2>
+                    <div class="decoration-element"></div>
+                    <ol class="toc-list">
+                        <li><a href="#chapter1">Что такое Анализполя.Ру?</a></li>
+                        <li><a href="#chapter2">Функционал: глобальное и мировое время</a></li>
+                        <li><a href="#chapter3">Построение одного и нескольких графиков за раз</a></li>
+                        <li><a href="#chapter4">Максимальные, минимальные и "диапазонные" показатели</a></li>
+                        <li><a href="#chapter5">Проверка данных на работоспособность</a></li>
+                    </ol>
+                </div>
+                
+                <!-- Раздел 1 -->
+                <div class="content-card" id="chapter1">
+                    <h2>Что такое Анализполя.Ру?</h2>
+                    <div class="decoration-element"></div>
+                    <p>
+                        <strong>Анализполя.ру</strong> - это современный, универсальный инструмент для исследования магнитного поля Земли. 
+                        Программа предоставляет комплексный анализ данных в формате JSON, включая:
+                    </p>
+                    <ul style="padding-left: 1.5rem; margin-bottom: 1.5rem;">
+                        <li>Поиск максимальных и минимальных показателей магнитного поля</li>
+                        <li>Построение графиков по мировому и локальному времени</li>
+                        <li>Визуализацию данных с одной или нескольких станций одновременно</li>
+                        <li>Проверку целостности и работоспособности файлов с данными</li>
+                    </ul>
+                    <p>
+                        Интерфейс программы интуитивно понятен и позволяет исследователям быстро получать 
+                        важные данные для анализа геомагнитной активности.
+                    </p>
+                </div>
+                
+                <!-- Раздел 2 -->
+                <div class="content-card" id="chapter2">
+                    <h2>Функционал: глобальное и мировое время</h2>
+                    <div class="decoration-element"></div>
+                    <p>
+                        Программа позволяет строить графики как по <strong>мировому (UTC)</strong>, так и по <strong>локальному времени</strong> каждой станции. 
+                        
+                    </p>
+                    <p>
+                        Мировое время помогает сравнивать события между собой, учитывая положение станции по долготе. Локальное время учитывает время суток, следовательно учитывается положение станции относительно Солнца.
+                    </p>
+                    <p>
+                        <strong>Расчёт локального времени</strong> выполняется на основе долготы станции (параметр "long"), 
+                        что позволяет точно определить местное солнечное время для каждого измерения.
+                    </p>
+                    
+                    <div class="image-container">
+                        <img src="77.jpg" alt="Сравнение мирового и локального времени на графиках">
+                        <img src="1.jpg" alt="Сравнение мирового и локального времени на графиках">
+                        <div class="image-caption">Рис. 1: Сравнение графиков по мировому и локальному времени</div>
+                    </div>
+                </div>
+                
+                <!-- Раздел 3 -->
+                <div class="content-card" id="chapter3">
+                    <h2>Построение одного и многих графиков за раз</h2>
+                    <div class="decoration-element"></div>
+                    <p>
+                        Программа предоставляет три различных метода построения графиков, адаптированных под разные исследовательские задачи:
+                    </p>
+                    
+                    <h3 style="margin-top: 1.5rem; color: var(--primary-dark);">1. Построение по файлу</h3>
+                    <p>
+                        Идеально подходит для анализа данных отдельной станции. Просто поместите файл с данными 
+                        в соответствующую папку, и программа построит детализированный график.
+                    </p>
+                    
+                    <h3 style="margin-top: 1.5rem; color: var(--primary-dark);">2. Построение по папке</h3>
+                    <p>
+                        Используйте этот метод, когда у вас есть несколько файлов от разных станций , 
+                        которые не требуют совместного анализа. Программа создаст отдельные графики для каждого файла.
+                    </p>
+                    
+                    <h3 style="margin-top: 1.5rem; color: var(--primary-dark);">3. Построение по папкам</h3>
+                    <p>
+                        Наиболее мощный инструмент для сравнительного анализа. Программа позволяет отображать данные 
+                        с нескольких станций на одном графике, что идеально для изучения пространственного распределения 
+                        магнитного поля.
+                    </p>
+                    
+                    <div class="image-container">
+                        <img src="2.jpg" alt="Интерфейс выбора метода построения графиков">
+                        <div class="image-caption">Рис. 2: Интерфейс выбора метода построения графиков</div>
+                    </div>
+                </div>
+                
+                <!-- Раздел 4 -->
+                <div class="content-card" id="chapter4">
+                    <h2>Максимальные, минимальные и диапазонные показатели</h2>
+                    <div class="decoration-element"></div>
+                    <p>
+                        Функция <strong>"Подсчёт данных"</strong> предоставляет детальную статистику по всем компонентам магнитного поля:
+                    </p>
+                    
+                    <ul style="padding-left: 1.5rem; margin: 1.5rem 0;">
+                        <li><strong>Максимальные и минимальные значения</strong> для каждой компоненты</li>
+                        <li><strong>Диапазон изменений</strong> (разница между максимальным и минимальным значениями)</li>
+                        <li><strong>"Диапазонные" компоненты H, F, I и G</strong>, рассчитанные на основе разницы показателей</li>
+                    </ul>
+                    
+                    <p>
+                        Расчёт выполняется по установленным формулам геомагнитного анализа, что обеспечивает 
+                        точность и соответствие научным стандартам (компоненты North и East в текущей версии недоступны).
+                    </p>
+                    
+                    <div class="image-container">
+                        <img src="88.jpg" alt="Сравнение мирового и локального времени на графиках">
+                        <img src="3.jpg" alt="Пример расчёта статистических показателей">
+                        <div class="image-caption">Рис. 3: Пример расчёта статистических показателей магнитного поля</div>
+                    </div>
+                </div>
+                
+                <!-- Раздел 5 -->
+                <div class="content-card" id="chapter5">
+                    <h2>Проверка данных на работоспособность</h2>
+                    <div class="decoration-element"></div>
+                    <p>
+                        Встроенная система проверки файлов позволяет идентифицировать и изолировать повреждённые 
+                        или некорректно сформированные файлы данных. Эта функция незаменима при:
+                    </p>
+                    
+                    <ul style="padding-left: 1.5rem; margin: 1.5rem 0;">
+                        <li>Создании каталогов работающих и неработающих станций</li>
+                        <li>Предварительной обработке больших массивов данных</li>
+                        <li>Обеспечении целостности данных перед сложными вычислениями</li>
+                    </ul>
+                    
+                    <p>
+                        Проверка выполняется как отдельной командой, так и автоматически при построении графиков, 
+                        что гарантирует использование только корректных данных в анализе.
+                    </p>
+                    
+                    <div class="image-container">
+                        <img src="4.jpg" alt="Интерфейс проверки файлов на работоспособность">
+                        <div class="image-caption">Рис. 4: Интерфейс проверки файлов на работоспособность</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Блок партнеров -->
+    <section class="partners-section" id="partners">
+        <div class="partners-container">
+            <h2 class="partners-title">Наши партнеры</h2>
+            <div class="partners-grid">
+                <!-- Партнер 1 -->
+                <div class="partner-item">
+                    <a href="http://sibsau.ru:8066/page/home/" target="_blank" class="partner-link">
+                        <img src="28.png"  class="partner-logo">
+                        
+                    </a>
+                </div>
+                
+                <!-- Партнер 2 -->
+                <div class="partner-item">
+                    <a href="https://bmstu.ru" target="_blank" class="partner-link">
+                        <img src="35.png"  class="partner-logo">
+                        
+                    </a>
+                </div>
+                
+                <!-- Партнер 3 -->
+                <div class="partner-item">
+                    <a href="https://iki.cosmos.ru" target="_blank" class="partner-link">
+                        <img src="48.png"  class="partner-logo">
+                        
+                    </a>
+                </div>
+                
+                <!-- Партнер 4 -->
+                <div class="partner-item">
+                    <a href="https://intermagnet.org" target="_blank" class="partner-link">
+                        <img src="57.png"  class="partner-logo">
+                        
+                    </a>
+                </div>
+                
+                
+            </div>
+        </div>
+    </section>
+    
+    <!-- Подвал -->
+    <footer>
+        <div class="footer-content">
+            <p>Анализполя.Ру - Программа для анализа магнитного поля Земли</p>
+            
+            <div class="footer-contact">
+                <a href="mailto:siigal2007@gmail.com">siigal2007@gmail.com</a>
+            </div>
+            
+            <div class="footer-links">
+                <a href="#chapter1">О программе</a>
+                <a href="#download">Скачать</a>
+                <a href="#partners">Партнеры</a>
+                <a href="mailto:support@анализполя.ру">Контакты</a>
+                <a href="#" onclick="alert('Политика конфиденциальности находится в разработке')">Политика конфиденциальности</a>
+            </div>
+            
+            <div class="copyright">
+                &copy; 2025 Анализполя.Ру. Все права защищены.<br>
+                Использование материалов сайта разрешено только с согласия правообладателя.
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // Плавная прокрутка для навигационных ссылок
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if(targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if(targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 100,
+                        behavior: 'smooth'
+                    });
+                    
+                    // Обновляем активный элемент в навигации
+                    document.querySelectorAll('.nav-links a').forEach(link => {
+                        link.classList.remove('active');
+                    });
+                    
+                    if(targetId !== '#download' && targetId !== '#partners') {
+                        this.classList.add('active');
+                    }
+                }
+            });
+        });
+        
+        // Подсветка активного раздела при прокрутке
+        window.addEventListener('scroll', function() {
+            const sections = document.querySelectorAll('.content-card');
+            const navLinks = document.querySelectorAll('.nav-links a');
+            
+            let currentSectionId = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                
+                if(window.scrollY >= (sectionTop - 150) && 
+                   window.scrollY < (sectionTop + sectionHeight - 150)) {
+                    currentSectionId = '#' + section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if(link.getAttribute('href') === currentSectionId) {
+                    link.classList.add('active');
+                }
+            });
+        });
+        
+        // Анимация появления элементов при прокрутке
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+        
+        // Применяем анимацию к карточкам
+        document.querySelectorAll('.content-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            observer.observe(card);
+        });
+        
+        // Анимация для партнеров
+        document.querySelectorAll('.partner-item').forEach((item, index) => {
+            item.style.opacity = '0';
+            item.style.transform = 'translateY(20px)';
+            item.style.transition = `opacity 0.5s ease ${index * 0.1}s, transform 0.5s ease ${index * 0.1}s`;
+            
+            const partnerObserver = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if(entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+            
+            partnerObserver.observe(item);
+        });
+    </script>
+</body>
+</html>
